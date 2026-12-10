@@ -1,24 +1,17 @@
 "use client";
 
+import b from '../blog.module.css';
+
 export default function ScrollToTopButton() {
   return (
     <button
+      type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className="fixed bottom-8 right-8 p-4 bg-primary-600 text-white rounded-full shadow-lg hover:bg-primary-700 hover:scale-110 transition-all duration-fast focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 z-sticky"
+      className={b.toTop}
       aria-label="Scroll to top"
     >
-      <svg
-        className="w-6 h-6"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M5 10l7-7m0 0l7 7m-7-7v18"
-        />
+      <svg width="20" height="26" viewBox="0 0 20 26" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M10 25V2M4 8l6-6 6 6" />
       </svg>
     </button>
   );

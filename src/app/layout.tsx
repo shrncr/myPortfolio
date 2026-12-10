@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Merriweather, Fira_Code } from "next/font/google";
+import { Inter, Merriweather, Fira_Code, Libre_Baskerville, Nunito_Sans } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -21,6 +21,21 @@ const firaCode = Fira_Code({
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "500", "600", "700"],
+});
+
+const baskerville = Libre_Baskerville({
+  variable: "--font-baskerville",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+});
+
+const nunitoSans = Nunito_Sans({
+  variable: "--font-nunito",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["300", "400", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -47,7 +62,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body
-        className={`${inter.variable} ${merriweather.variable} ${firaCode.variable} font-sans antialiased`}
+        className={`${inter.variable} ${merriweather.variable} ${firaCode.variable} ${baskerville.variable} ${nunitoSans.variable} font-sans antialiased`}
       >
         {/* Skip to Content Link for Accessibility */}
         <a href="#main-content" className="skip-to-content">

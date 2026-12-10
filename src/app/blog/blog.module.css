@@ -1,0 +1,632 @@
+/* Blog pages. Sits inside the homepage's .page wrapper, so it shares its colour and font variables. */
+
+.wrap {
+  --paper: #fffafc;
+  --text: #2b1220;
+  --text-soft: #6b3a50;
+}
+
+/* ---- Blog index ---- */
+
+.indexHead {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 28px;
+  padding: 90px 6% 50px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.indexTitle {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(56px, 9vw, 128px);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.indexTitle em {
+  font-style: italic;
+}
+
+.indexIntro {
+  max-width: 26em;
+  justify-self: end;
+  margin: 0;
+}
+
+.postList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.postRow {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 150px;
+  gap: 36px;
+  align-items: start;
+  padding: 40px 6% 44px;
+  border-bottom: 1px solid var(--ink);
+  transition: background-color 0.25s ease;
+}
+
+.postRow:hover {
+  background: rgba(194, 30, 90, 0.05);
+}
+
+.postMeta {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.postMeta span + span {
+  font-weight: 400;
+}
+
+.postTitle {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.15;
+  margin: 0 0 14px;
+}
+
+.postTitle a {
+  text-decoration: none;
+}
+
+.postTitle a:hover {
+  font-style: italic;
+}
+
+.postExcerpt {
+  max-width: 40em;
+  margin: 0 0 18px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tag {
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 14px 3px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.postCta {
+  justify-self: end;
+  margin-top: 6px;
+}
+
+@media (max-width: 899px) {
+  .indexHead {
+    grid-template-columns: 1fr;
+    padding: 64px 24px 40px;
+  }
+  .indexIntro {
+    justify-self: start;
+  }
+  .postRow {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 32px 24px 36px;
+  }
+  .postMeta {
+    padding-top: 0;
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 14px;
+  }
+  .postCta {
+    justify-self: start;
+  }
+}
+
+/* ---- Post header ---- */
+
+.postHead {
+  padding: 26px 6% 64px;
+  border-bottom: 1px solid var(--ink);
+  display: grid;
+  gap: 26px;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  margin: 0 0 30px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.crumbs a {
+  text-underline-offset: 4px;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 10px;
+}
+
+.postKicker {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.postH1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(42px, 6.2vw, 88px);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  max-width: 15em;
+  margin: 0;
+}
+
+.postH1 em {
+  font-style: italic;
+}
+
+.postDek {
+  font-size: 20px;
+  max-width: 36em;
+  margin: 0;
+}
+
+/* ---- Article sheet ---- */
+
+.sheet {
+  max-width: 900px;
+  margin: 0 auto;
+  background: var(--paper);
+  border-left: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+}
+
+.article {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 72px 28px 80px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+.md h1,
+.md h2,
+.md h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.md h1 {
+  font-size: 42px;
+  margin: 64px 0 20px;
+}
+
+.md h2 {
+  font-size: 34px;
+  margin: 64px 0 20px;
+}
+
+/* A post that opens with its own # title would repeat the page header. */
+.md:first-child > h1:first-child {
+  display: none;
+}
+
+.md:first-child > h1:first-child + * {
+  margin-top: 0;
+}
+
+.md h3 {
+  font-size: 25px;
+  margin: 48px 0 14px;
+}
+
+.md h4 {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin: 36px 0 10px;
+}
+
+.md:first-child > :first-child {
+  margin-top: 0;
+}
+
+.md p,
+.md .para {
+  margin: 0 0 24px;
+}
+
+.md ul,
+.md ol {
+  margin: 0 0 24px;
+  padding-left: 26px;
+}
+
+.md ul {
+  list-style: disc;
+}
+
+.md ol {
+  list-style: decimal;
+}
+
+.md li {
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+
+.md li::marker {
+  color: var(--ink);
+}
+
+.md a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.md a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.md strong {
+  font-weight: 700;
+}
+
+.md em {
+  font-style: italic;
+}
+
+.md blockquote {
+  margin: 36px 0;
+  padding: 4px 0 4px 26px;
+  border-left: 2px solid var(--ink);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.md blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--ink);
+  width: 80px;
+  margin: 56px auto;
+}
+
+/* Inline code vs. code blocks are told apart by their parent. */
+.md :not(pre) > code {
+  font-family: var(--font-fira-code), ui-monospace, monospace;
+  font-size: 0.86em;
+  background: var(--blush);
+  color: var(--ink);
+  border-radius: 3px;
+  padding: 2px 6px;
+  overflow-wrap: anywhere;
+}
+
+.md pre {
+  margin: 32px 0;
+  padding: 22px 24px;
+  background: var(--night);
+  color: #f6dce7;
+  overflow-x: auto;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.md pre code {
+  font-family: var(--font-fira-code), ui-monospace, monospace;
+  background: none;
+  padding: 0;
+}
+
+.md figure {
+  margin: 40px 0;
+}
+
+.md figure img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ink);
+}
+
+.md figcaption {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.tableWrap {
+  margin: 32px 0;
+  overflow-x: auto;
+}
+
+.md table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+.md th {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 10px 14px 10px 0;
+}
+
+.md td {
+  border-bottom: 1px solid rgba(194, 30, 90, 0.25);
+  padding: 12px 14px 12px 0;
+  vertical-align: top;
+}
+
+/* Widgets carry their own styles; give them a neutral base like the page they were built on. */
+.widget {
+  margin: 36px 0;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #222;
+}
+
+@media (max-width: 899px) {
+  .postHead {
+    padding: 22px 24px 48px;
+  }
+  .sheet {
+    border-left: 0;
+    border-right: 0;
+  }
+  .article {
+    padding: 48px 22px 64px;
+    font-size: 17px;
+  }
+  .md h2 {
+    font-size: 28px;
+  }
+  .md h3 {
+    font-size: 22px;
+  }
+}
+
+/* ---- Game demo (migration post) ---- */
+
+.demo {
+  border-bottom: 1px solid var(--ink);
+  padding: 64px 6% 70px;
+}
+
+.demoHead {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 28px;
+  margin-bottom: 40px;
+}
+
+.demoHead h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.demoHead h2 em {
+  font-style: italic;
+}
+
+.demoHead p {
+  margin: 0;
+  max-width: 26em;
+  justify-self: end;
+}
+
+.demoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.demoCard {
+  border: 1px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+
+.demoCardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.demoCardHead h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 22px;
+  margin: 0 0 4px;
+}
+
+.demoCardHead p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.demoFrame {
+  height: 380px;
+  background: #fff;
+}
+
+.demoFrame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.demoCardFoot {
+  padding: 14px 20px;
+  border-top: 1px solid var(--ink);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(26, 11, 18, 0.88);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.modalBox {
+  width: 100%;
+  height: 100%;
+  max-width: 1280px;
+  max-height: 900px;
+  background: var(--blush);
+  border: 1px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+
+.modalHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.modalHead h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 22px;
+  margin: 0;
+}
+
+.modalBox iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}
+
+@media (max-width: 899px) {
+  .demo {
+    padding: 48px 24px 56px;
+  }
+  .demoHead,
+  .demoGrid {
+    grid-template-columns: 1fr;
+  }
+  .demoHead p {
+    justify-self: start;
+  }
+}
+
+/* ---- After the article ---- */
+
+.after {
+  text-align: center;
+  padding: 70px 24px 76px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+}
+
+.afterTitle {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(34px, 4vw, 52px);
+  margin: 0;
+}
+
+.afterTitle em {
+  font-style: italic;
+}
+
+.toTop {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 35;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  background: var(--blush);
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.toTop:hover {
+  background: var(--ink);
+  color: var(--blush);
+}
+
+.notFound {
+  text-align: center;
+  padding: 120px 24px;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+}

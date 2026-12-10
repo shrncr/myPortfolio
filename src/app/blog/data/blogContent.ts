@@ -1,3 +1,216 @@
+export const orchconf = `# Adding watsonx Orchestrate to Your Confluent Stream: When an Event Deserves an Agent
+
+If you run Confluent, you already have a live record of what's happening in your business, like orders, payments, sign-ups and failures, and most of that stream probably goes to dashboards, databases and services that run the same logic every time. In this post I'm going to make the case that watsonx Orchestrate should be the next consumer you add, but only for the events that actually need it, and I'll walk through how I decide which ones those are.
+
+## I Was Skeptical
+
+When I first looked at Orchestrate and Confluent together, I saw two ways to connect them:
+
+1. **Orchestrate reads from Confluent**, so an agent can pull real-time data to help whoever it's talking to.
+2. **Confluent triggers Orchestrate**, so when a new event comes in, an agent acts on it without anyone asking.
+
+Honestly, I had doubts about both. Why would you trigger an agent from Confluent when you could just set up a webhook on the backend? And why would you read live data off a stream when you could query the database you actually care about?
+
+Working through those questions changed my mind on one of them. I still think the live-data case is pretty narrow, because if your data sits in one database you can safely query, you should just query it. The trigger case is the one that held up for me, especially for teams that already run Confluent. Your events are already captured and buffered, so if the agent is slow or down, they wait on the topic instead of getting dropped, and adding Orchestrate doesn't mean changing any of your source systems. You're really just adding one more consumer to the stream.
+
+Here's what that difference looks like in practice. Set the agent to **Slow** or **Down** and watch what happens to events sent by a webhook compared with events waiting on a Kafka topic.
+
+::widget:webhook-vs-stream::
+
+In the rest of this post I'll cover how to tell when an event deserves an agent, how Orchestrate is different from the consumers you already run, how the connection works, and a few use cases you can compare against your own stream.
+
+## When an Event Actually Deserves an Agent
+
+The way I think about it, you bring in Orchestrate when an event needs someone to make a judgment call, and most events in your stream don't. Those should stay with the consumers you already have.
+
+An event is a good candidate for an agent when most of the following are true.
+
+### Good Fit
+
+- **It needs judgment.** The right response depends on context, like who the customer is, what happened before, or what a ticket says in free text.
+- **The response spans several systems.** For example, the agent might check the order, message the customer, update the CRM and alert the rep.
+- **A person sometimes needs to step in.** The agent handles the routine cases and escalates the rest.
+- **Volume is manageable after filtering.** Think tens or hundreds of events an hour, not thousands a second.
+- **The response can wait.** An agent takes a few seconds to reason before it acts, and when a person has to approve something, a run can take minutes or hours. That's fine for most business events, but not for anything a user is actively waiting on.
+
+### Bad Fit
+
+It's probably a bad fit if any of these are true.
+
+- **A fixed rule would do.** If you could write the logic in a few lines of code, write the code.
+- **Nothing filters events before the agent.** Calling an agent on every raw event gets expensive fast, so put a filter in front of it.
+- **It needs a response in milliseconds.** An agent can't reason that quickly.
+- **The output must be identical every time.** Compliance and accounting often need this, and an agent's output can vary from run to run.
+
+The simplest way to decide is to ask the question:
+
+> When this event happens today, does a person have to look at it and figure out what to do?
+
+If yes, an agent can probably take over that work. If no one ever needs to look at it, stick with a regular consumer. It's cheaper and more reliable.
+
+::widget:agent-sorter::
+
+## How Orchestrate Differs From Your Other Consumers
+
+> Every traditional consumer on your stream follows code someone wrote ahead of time. An agent decides what to do when the event shows up.
+
+That's the biggest difference between Orchestrate and the rest of your consumers, and it comes with some real tradeoffs.
+
+| Consumer | What it does with an event | Good at | Can't do |
+|---|---|---|---|
+| Custom service | Runs code written for known cases | Fast, cheap, same result every time | Handle a case nobody coded for without a new deploy |
+| Sink connector | Copies the event into a database, warehouse or app | Moving data with no code | Decide anything, or choose its own actions the way an agent can |
+| Flink job | Filters, joins and aggregates in real time | High volume, low latency, stateful logic | Multi-step work across business apps, or waiting on a person |
+| Orchestrate agent | Reads context, decides, acts across systems, escalates | Events that need judgment and touch several apps | High volume, millisecond latency, identical output every time |
+
+There are four things I think really set Orchestrate apart:
+
+**1. It handles cases nobody coded for.** A service only handles the cases someone wrote code for, but an agent can work through a shipping delay it's never seen before because it reasons from the context it has. You do pay for that in speed, cost per event and predictability, though.
+
+**2. It works with people.** An agent can draft a message, ask a rep to approve it, and wait for their answer, which none of your other consumers can do.
+
+**3. You only build the agent once.** The agent that reacts to a "shipping delayed" event is the same one a support rep can ask about that order in chat, with the same tools and governance.
+
+**4. The business-app connections already exist.** If you use a Flink job or a custom service, you have to write every Slack, email, CRM and ticketing integration yourself. Orchestrate's tools, connections and catalog already cover most of that.
+
+::widget:consumer-faceoff::
+
+### What About Confluent's Own Agents?
+
+If you're a Confluent shop, you're probably wondering about this too. Confluent has Streaming Agents, which let you build and run event-driven agents directly on Flink and Kafka, so they're the obvious alternative. This is how I'd split them:
+
+- **Streaming Agents** live inside the data platform, and data engineers usually build them. They're a good fit for continuous work on the stream itself, like enrichment, anomaly detection and routing.
+- **Orchestrate** lives closer to the business, and app and automation teams usually build its agents. It's a good fit for work that ends in a business action, needs a person, or needs the same agent available in chat.
+
+You can also use them together. A Streaming Agent can flag or route an event, and then Orchestrate can handle the business response.
+
+## How the Connection Works
+
+Orchestrate has a built-in event trigger, so you connect the agent to Confluent from the Orchestrate UI. You don't need a connector or your own service in between.
+
+### Setting Up the Trigger
+
+In the agent's trigger settings, you:
+
+1. **Connect to Confluent** with your credentials so Orchestrate can read from your account.
+2. **Select the environment** your cluster lives in.
+3. **Select the cluster** that holds the topic.
+4. **Create or select the input topic** whose events should trigger the agent.
+5. **Configure the pipeline.** Give it a name and choose the key field the agent works with, which is a key in the topic's schema.
+
+There's also an optional Filter Topic step, but it takes some extra setup, so I'm not covering it here.
+
+![The trigger setup steps in Orchestrate](/blog/confluent/steps_for_agent_trigger.png "260")
+
+When a matching event arrives, the agent runs with that event as its input.
+
+### Point It at a Filtered Topic
+
+I wouldn't point the trigger at a raw topic. Instead, run a Flink job that filters the raw stream and writes only the events that need an agent to their own topic, then choose that topic in the trigger settings. That keeps the agent from running on noise, which keeps your costs down and means every agent run you look at is actually worth reading.
+
+If you need something the built-in trigger doesn't cover, like batching or custom auth, you can still start runs yourself through the Orchestrate API's runs endpoint (\`/v1/orchestrate/runs\`), from your own consumer service or an HTTP Sink connector.
+
+### Pulling More Context From Confluent
+
+While it works, the agent can also reach back into Confluent for more data. The Orchestrate catalog has three Confluent MCP servers, and you can add any of them to an agent as a tool. Cloud Global and Cloud Regional give read-only access to your Confluent Cloud resources, either across your organization or in one region. The Real-Time Context Engine serves real-time, materialized data from your Kafka topics, so it's the one to add when the agent needs current data. This is where the live-data idea from the beginning of the post comes back in, as something that supports the agent rather than the main reason to connect the two.
+
+![The three Confluent MCP servers in the Orchestrate catalog](/blog/confluent/mcp_in_agent_catalog.png)
+
+### What the Agent Can Do Once It's Triggered
+
+Once the event lands, the agent works like any other Orchestrate agent, so it can:
+
+- Call tools, like your APIs, Slack, email, CRM and ticketing.
+- Run flows for the parts that should happen the same way every time.
+- Hand off to collaborator agents for specialized work.
+- Pause and wait for a person to approve or decide.
+- Pull more live context from Confluent through MCP.
+- Publish its result back to an output topic so other systems can react.
+
+### Where to See What Happened
+
+An agent acting on its own is only useful if you can check its work, so it's worth knowing where to look. There are three places:
+
+- **In Orchestrate.** Orchestrate keeps a log of every action the agent takes and the reasoning behind it. The run events API gives you that step-by-step record for each run, with events like \`run.started\`, \`run.step.completed\`, \`run.completed\` and \`run.failed\`.
+- **In Confluent.** The filtered topic keeps every event that was meant for the agent, so you can compare it with the runs in Orchestrate to find any event that didn't start a run.
+- **On the stream.** If the agent publishes its result to an output topic, its actions live in the same log as everything else, with the same retention.
+
+## Use Cases, Checked Against the Test
+
+The first two use cases pass the test from earlier, each for specific reasons. The third isn't triggered by an event at all, so the test doesn't apply. It's here because it's the one place the live-data direction earns its keep. The last one fails the test, and I included it on purpose, because seeing what fails is just as useful.
+
+### Shipping Issue on an Order
+
+Say an order ships and then a shipping problem event comes in. Should the customer get an apology, a discount, a reroute, or a call from support? That depends on who they are, what they ordered and what went wrong.
+
+- **Needs judgment:** the right response changes by customer and by problem.
+- **Spans systems:** order data, email to the customer, Slack to the support team.
+- **Needs a person sometimes:** high-value or repeat problems go to a human.
+
+The agent reads the order, decides how to respond, emails the customer, and posts in Slack when a person should follow up.
+
+### High-Value Abandoned Cart
+
+A B2B buyer fills a cart with products that usually need a sales rep, and then they leave. Most abandoned carts aren't worth a rep's time, but a few of them are worth a lot.
+
+- **Filter first:** Flink flags only carts above a value threshold that sit idle past a time window.
+- **Needs judgment:** is this a real buying signal, and what should the rep say?
+- **Spans systems:** account history, CRM, a message to the rep.
+
+The agent researches the account, writes a short brief and sends it to the assigned rep, who decides whether to reach out.
+
+### Out-of-Stock Substitution
+
+A customer asks about a product that just went out of stock, so the agent checks current inventory through Confluent and recommends close alternatives. IBM has a [tutorial](https://developer.ibm.com/tutorials/event-driven-agentic-ai-confluent-flink-watsonx-orchestrate/) that builds this same pattern with Flink and an MCP tool.
+
+This is the one use case here where the live-data direction actually earns its place. The stream doesn't trigger the agent in this case. Instead, the agent uses the stream to get current inventory. If that inventory lived in one database you could safely query, I'd tell you to just query it. But stock levels usually come from several systems, like stores, warehouses and open orders, and you don't want agents adding query load to your operational databases. A Flink job that rolls those events into one current view, served through the Real-Time Context Engine, gives the agent one place to ask.
+
+### The Counterexample: Order Confirmed
+
+When an order comes in, the customer needs a receipt, and that fails every part of the test. The response is the same every time, it only touches one system, a person never needs to step in, and the volume is high. A plain consumer can send that receipt faster, cheaper and more reliably than an agent could.
+
+**Lesson:** if you're not sure about an event in your own stream, compare it to these two. If it looks more like the receipt than the shipping issue, I'd leave it with a plain consumer.
+
+## The Agent Becomes Part of the Stream
+
+My favorite version of this setup is a loop, where events come in from your stream, the agent acts on the ones that need judgment, and then it publishes what it did back to the stream.
+
+::widget:event-loop::
+
+*Flink sends only the events that need judgment to the agent. Whatever the agent does goes back on the stream for other systems to use.*
+
+That last step is easy to skip, but I think it's the most important one. Once the agent's decisions are events, your other systems can react to them and your analytics can count them. And when you need to know what the agent did and why, Orchestrate keeps a log of every action it took and the reasoning behind it. At that point the agent isn't a separate AI project anymore, just another part of the system you already run.
+
+## Key Takeaways
+
+**Do This:**
+- Put a Flink filter in front of the agent
+- Send it events that need judgment, span systems or sometimes need a person
+- Publish the agent's results back to an output topic
+- Point the built-in trigger at the filtered topic, not the raw one
+- Check your agent runs in Orchestrate against the filtered topic in Confluent
+
+**Don't Do This:**
+- Call an agent on every raw event
+- Use an agent for fixed rules, millisecond responses or output that has to match every time
+- Read live data off a stream when one database query would do
+
+## Your Turn
+
+If you already have Confluent, most of the work is already done. Here's where I'd start:
+
+1. Find the events that keep landing in someone's inbox.
+2. Run them through the test above.
+3. Put a Flink filter in front of the ones that pass.
+4. Point an agent's trigger at the filtered topic.
+
+## Sources
+
+- [Confluent's Managed MCP Server is now available in the watsonx Orchestrate agent catalog](https://community.ibm.com/community/user/blogs/ceyda-alabacak/2026/07/21/confluent-mcps-on-wxo), IBM Community, July 21, 2026
+- watsonx Orchestrate [runs API](https://developer.watson-orchestrate.ibm.com/apis/orchestrate-agent/chat-with-orchestrate-assistant) and [run events API](https://developer.watson-orchestrate.ibm.com/apis/orchestrate-agent/get-orchestrate-assistant-run-events), IBM watsonx Orchestrate ADK docs
+- [Streaming Agents with Confluent Intelligence in Confluent Cloud](https://docs.confluent.io/cloud/current/ai/streaming-agents/overview.html), Confluent docs
+- [Build an event-driven agentic AI system with Confluent Cloud for Apache Flink and watsonx Orchestrate using IBM Bob](https://developer.ibm.com/tutorials/event-driven-agentic-ai-confluent-flink-watsonx-orchestrate/), IBM Developer`
+
 //blog post quantum forquantum overview\
 export const quantum = `# The Wrong Question
  
