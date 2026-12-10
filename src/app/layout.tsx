@@ -39,13 +39,16 @@ const nunitoSans = Nunito_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Sara Hern-Car | Software Engineer & Developer",
-  description: "Portfolio of Sara Hern-Car - Software Engineer specializing in full-stack development, AI integration, and modern web technologies.",
-  keywords: ["Software Engineer", "Full Stack Developer", "React", "TypeScript", "Next.js", "Portfolio"],
+  title: {
+    default: "Sara Hern-Car | Software Engineer, Researcher & Speaker",
+    template: "%s | Sara Hern-Car",
+  },
+  description: "Solutions Architect II for IBM watsonx at TD SYNNEX. Projects, research, talks and writing on agentic AI, watsonx Orchestrate and theory of computation.",
+  keywords: ["Solutions Architect", "IBM watsonx", "watsonx Orchestrate", "Agentic AI", "Software Engineer", "Theory of Computation"],
   authors: [{ name: "Sara Hern-Car" }],
   openGraph: {
-    title: "Sara Hern-Car | Software Engineer & Developer",
-    description: "Portfolio showcasing projects, experience, and technical blog posts",
+    title: "Sara Hern-Car | Software Engineer, Researcher & Speaker",
+    description: "Solutions Architect II for IBM watsonx at TD SYNNEX. Projects, research, talks and writing.",
     type: "website",
   },
 };

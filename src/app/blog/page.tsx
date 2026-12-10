@@ -4,6 +4,12 @@ import { Chrome, Footer } from '../portfolio/home/Chrome';
 import h from '../portfolio/home/home.module.css';
 import b from './blog.module.css';
 import { formatDate } from './data/formatDate';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Blog',
+  description: 'Writing on agentic AI, watsonx Orchestrate, quantum computing and building things.',
+};
 
 export default function BlogListPage() {
   const blogs = getAllBlogs();

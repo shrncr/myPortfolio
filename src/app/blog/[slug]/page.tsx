@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { getBlogBySlug, getAllBlogs } from '../data/blogMetadata';
 import { formatDate } from '../data/formatDate';
 import GameDemo from '../components/GameDemo';
@@ -18,6 +19,25 @@ export async function generateStaticParams() {
   return blogs.map((blog) => ({
     slug: blog.slug,
   }));
+}
+
+// Link previews (LinkedIn, Slack, etc.) show the post, not the site default.
+export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const blog = getBlogBySlug(slug);
+  if (!blog) return { title: 'Post not found' };
+  return {
+    title: blog.title,
+    description: blog.excerpt,
+    openGraph: {
+      title: blog.title,
+      description: blog.excerpt,
+      type: 'article',
+      publishedTime: blog.date,
+      authors: ['Sara Hern-Car'],
+      tags: blog.tags,
+    },
+  };
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
