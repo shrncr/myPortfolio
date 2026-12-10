@@ -1222,10 +1222,6 @@
   text-underline-offset: 4px;
 }
 
-.footerSmall {
-  font-size: 14px;
-}
-
 /* ---- Reduced motion ---- */
 
 @media (prefers-reduced-motion: reduce) {

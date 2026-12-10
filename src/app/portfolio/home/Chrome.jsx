@@ -184,7 +184,6 @@ export function Footer() {
         <a href={links.github} target="_blank" rel="noopener noreferrer">GitHub</a>|
         <NextLink href="/blog">Blog</NextLink>
       </p>
-      <p className={s.footerSmall}>Designed and built by Sara Hrnciar</p>
     </footer>
   );
 }
